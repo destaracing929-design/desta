@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pencatatan Keuangan Sederhana (Rapi)</title>
+    <style>
+        /* ==================================== */
+        /* GAYA DASAR & LAYOUT        */
+        /* ==================================== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #eef1f4; /* Warna latar belakang yang lebih lembut */
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            color: #007bff; /* Warna utama yang lebih cerah */
+        }
+        hr {
+            border: 0;
+            height: 1px;
+            background-color: #ccc;
+            margin: 20px 0;
+        }
+        
+        /* ==================================== */
+        /* GAYA FORMULIR             */
+        /* ==================================== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        input[type="text"], 
+        input[type="number"], 
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box; 
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+        }
+        
+        button[type="submit"] {
+            background-color: #28a745; /* Warna hijau untuk aksi positif */
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 100%; /* Tombol penuh lebar */
+            margin-top: 10px;
+        }
+        button[type="submit"]:hover {
+            background-color: #218838;
+        }
+
+        /* ==================================== */
+        /* GAYA RINGKASAN           */
+        /* ==================================== */
+        .summary-box {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 0;
+        }
+        .summary-item {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        #totalPemasukan { background-color: #d4edda; color: #155724; } /* Hijau muda */
+        #totalPengeluaran { background-color: #f8d7da; color: #721c24; } /* Merah muda */
+        #saldoSaatIni { background-color: #cce5ff; color: #004085; font-size: 1.2em; font-weight: bold; } /* Biru muda */
+        
+        /* ==================================== */
+        /* GAYA TABEL               */
+        /* ==================================== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        th, td {
+            border: 1px solid #e9ecef;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #fcfcfc;
+        }
+        tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        /* Gaya spesifik untuk kolom jumlah */
+        .jumlah-pemasukan {
+            color: #28a745; /* Hijau */
+            font-weight: bold;
+        }
+        .jumlah-pengeluaran {
+            color: #dc3545; /* Merah */
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 Pencatatan Keuangan Harian Sederhana</h1>
+
+    <h2>Tambah Transaksi Baru</h2>
+    <form id="formTransaksi">
+        <div class="form-group">
+            <label for="jenis">Jenis Transaksi:</label>
+            <select id="jenis" name="jenis" required>
+                <option value="pemasukan">Pemasukan (➕)</option>
+                <option value="pengeluaran">Pengeluaran (➖)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="deskripsi">Deskripsi:</label>
+            <input type="text" id="deskripsi" name="deskripsi" placeholder="Contoh: Gaji bulan ini, Beli makan siang" required>
+        </div>
+
+        <div class="form-group">
+            <label for="jumlah">Jumlah (Rp):</label>
+            <input type="number" id="jumlah" name="jumlah" placeholder="Contoh: 50000" min="1" required>
+        </div>
+
+        <button type="submit">Catat Transaksi</button>
+    </form>
+
+    <hr>
+
+    <h2>Ringkasan Keuangan</h2>
+    <div class="summary-box">
+        <div class="summary-item" id="itemPemasukan">
+            <p>Total Pemasukan:</p>
+            <strong id="totalPemasukan">Rp 0</strong>
+        </div>
+        <div class="summary-item" id="itemPengeluaran">
+            <p>Total Pengeluaran:</p>
+            <strong id="totalPengeluaran">Rp 0</strong>
+        </div>
+        <div class="summary-item" id="itemSaldo">
+            <p>Saldo Saat Ini:</p>
+            <strong id="saldoSaatIni">Rp 0</strong>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Daftar Transaksi</h2>
+    <table id="tabelTransaksi">
+        <thead>
+            <tr>
+                <th>Jenis</th>
+                <th>Deskripsi</th>
+                <th>Jumlah (Rp)</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+</div>
+
+<script>
+    // ====================================
+    //      BAGIAN JAVASCRIPT LOGIC
+    // ====================================
+
+    // 1. Ambil elemen HTML yang dibutuhkan (DOM Elements)
+    const form = document.getElementById('formTransaksi');
+    const tabelBody = document.querySelector('#tabelTransaksi tbody');
+    const totalPemasukanElement = document.getElementById('totalPemasukan');
+    const totalPengeluaranElement = document.getElementById('totalPengeluaran');
+    const saldoSaatIniElement = document.getElementById('saldoSaatIni');
+
+    // 2. Variabel utama untuk menyimpan data transaksi
+    let transaksiList = [];
+
+    /**
+     * Fungsi helper untuk memformat angka menjadi format Rupiah.
+     * @param {number} amount - Jumlah uang.
+     * @returns {string} Format mata uang Rupiah.
+     */
+    const formatRupiah = (amount) => {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(amount);
+    };
+
+    // 3. Event Listener untuk submit form
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Mencegah form submit/reload halaman
+
+        // Ambil nilai dari input
+        const jenis = document.getElementById('jenis').value;
+        const deskripsi = document.getElementById('deskripsi').value.trim();
+        const jumlah = parseFloat(document.getElementById('jumlah').value);
+
+        // Validasi sederhana
+        if (deskripsi === "" || isNaN(jumlah) || jumlah <= 0) {
+            alert("Deskripsi harus diisi dan Jumlah harus lebih dari 0.");
+            return;
+        }
+
+        // Buat objek transaksi baru
+        const newTransaksi = {
+            jenis: jenis, // 'pemasukan' atau 'pengeluaran'
+            deskripsi: deskripsi,
+            jumlah: jumlah
+        };
+
+        // Tambahkan ke daftar dan perbarui tampilan
+        transaksiList.push(newTransaksi);
+        renderTransaksi();
+
+        // Reset form setelah berhasil
+        form.reset();
+        document.getElementById('deskripsi').focus(); // Fokus kembali ke deskripsi
+    });
+
+    // 4. Fungsi utama untuk menampilkan transaksi dan menghitung total
+    function renderTransaksi() {
+        tabelBody.innerHTML = ''; // Kosongkan tabel sebelum diisi ulang
+        let totalPemasukan = 0;
+        let totalPengeluaran = 0;
+
+        transaksiList.forEach(transaksi => {
+            // Hitung total
+            if (transaksi.jenis === 'pemasukan') {
+                totalPemasukan += transaksi.jumlah;
+            } else {
+                totalPengeluaran += transaksi.jumlah;
+            }
+
+            // --- Bagian Membangun Baris Tabel ---
+            const row = tabelBody.insertRow();
+            
+            // Kolom Jenis
+            const cellJenis = row.insertCell();
+            cellJenis.textContent = transaksi.jenis === 'pemasukan' ? 'Pemasukan ➕' : 'Pengeluaran ➖';
+
+            // Kolom Deskripsi
+            const cellDeskripsi = row.insertCell();
+            cellDeskripsi.textContent = transaksi.deskripsi;
+            
+            // Kolom Jumlah
+            const cellJumlah = row.insertCell();
+            cellJumlah.textContent = formatRupiah(transaksi.jumlah);
+
+            // Terapkan kelas CSS untuk pewarnaan berdasarkan jenis
+            cellJumlah.classList.add(transaksi.jenis === 'pemasukan' ? 'jumlah-pemasukan' : 'jumlah-pengeluaran');
+        });
+
+        // --- Bagian Perhitungan dan Pembaruan Ringkasan ---
+        const saldo = totalPemasukan - totalPengeluaran;
+
+        // Perbarui elemen Ringkasan Keuangan
+        totalPemasukanElement.textContent = formatRupiah(totalPemasukan);
+        totalPengeluaranElement.textContent = formatRupiah(totalPengeluaran);
+        saldoSaatIniElement.textContent = formatRupiah(saldo);
+        
+        // Atur warna saldo (opsional: bisa juga diatur di CSS dengan kelas, tapi ini lebih dinamis)
+        saldoSaatIniElement.style.color = saldo >= 0 ? '#004085' : '#dc3545'; // Biru tua atau Merah
+    }
+
+    // Panggil fungsi render pertama kali untuk menampilkan inisialisasi (Rp 0)
+    renderTransaksi();
+</script>
+
+</body>
+          </html>
